@@ -137,3 +137,8 @@ app clears it and shows the sign-in screen again.
   Verification.
 - Todoist's completed-task history is fetched for the last ~90 days, which is the
   maximum range the API allows.
+
+## Licence
+
+Copyright (c) 2026 Paul Durnien. Released under the [MIT Licence](LICENSE): free to use,
+change and redistribute, as long as the copyright notice and licence are kept with it.
