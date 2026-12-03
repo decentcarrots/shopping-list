@@ -60,6 +60,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -121,7 +123,13 @@ fun PickerScreen(
                 Text("Your lists", style = MaterialTheme.typography.headlineMedium, color = c.text)
                 Text(providerLabel, style = MaterialTheme.typography.bodyMedium, color = c.secondary)
             }
-            IconAction(Icons.Filled.Settings, "Settings", onSettings)
+            val focus = LocalFocusManager.current
+            val keyboard = LocalSoftwareKeyboardController.current
+            IconAction(Icons.Filled.Settings, "Settings", {
+                focus.clearFocus(force = true)
+                keyboard?.hide()
+                onSettings()
+            })
         }
         StatusLine(offline, message, onClearMessage)
         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().windowInsetsPadding(SideInsets)) {
@@ -192,6 +200,14 @@ fun ShoppingScreen(
     val c = LocalAppColors.current
     val haptics = rememberHaptics()
     val compact = LocalConfiguration.current.screenHeightDp < 480
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    /** Leaving the list for an overlay or another screen: drop focus so Back isn't eaten by the IME. */
+    fun leave(action: () -> Unit) = {
+        focus.clearFocus(force = true)
+        keyboard?.hide()
+        action()
+    }
     var text by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -219,19 +235,19 @@ fun ShoppingScreen(
                 else MaterialTheme.typography.headlineMedium
                 if (compact) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextAction("‹ Lists", onLists, Modifier.testTag("lists_action"))
+                        TextAction("‹ Lists", leave(onLists), Modifier.testTag("lists_action"))
                         Spacer(Modifier.width(16.dp))
                         Text(title, style = titleStyle, color = c.text, maxLines = 1,
                             overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("list_title"))
                     }
                 } else {
-                    TextAction("‹ Lists", onLists, Modifier.testTag("lists_action"))
+                    TextAction("‹ Lists", leave(onLists), Modifier.testTag("lists_action"))
                     Text(title, style = titleStyle, color = c.text, maxLines = 2,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("list_title"))
                 }
             }
-            IconAction(Icons.Filled.Check, "Completed items", onCompleted, Modifier.testTag("open_completed"))
-            IconAction(Icons.Filled.Settings, "Settings", onSettings, Modifier.testTag("open_settings"))
+            IconAction(Icons.Filled.Check, "Completed items", leave(onCompleted), Modifier.testTag("open_completed"))
+            IconAction(Icons.Filled.Settings, "Settings", leave(onSettings), Modifier.testTag("open_settings"))
         }
         StatusLine(offline, message, onClearMessage)
 
