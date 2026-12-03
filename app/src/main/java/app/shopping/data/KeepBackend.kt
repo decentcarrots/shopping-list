@@ -1,6 +1,8 @@
 package app.shopping.data
 
 import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /** Google Keep through keep_bridge.py (or the mock bridge in the mock variant). */
@@ -10,18 +12,25 @@ class KeepBackend(
     private val bridge: PythonBridge,
 ) : Backend {
     override val provider = Provider.KEEP
-    private val statePath = File(context.noBackupFilesDir, "keep_state.json").absolutePath
+    private val app = context.applicationContext
+
+    /** Resolved off the main thread: noBackupFilesDir touches the disk. */
+    private suspend fun statePath() = withContext(Dispatchers.IO) {
+        File(app.noBackupFilesDir, "keep_state.json").absolutePath
+    }
+
+    private suspend fun androidId() = withContext(Dispatchers.IO) { prefs.androidId }
 
     suspend fun exchange(email: String, oauthToken: String): String =
-        bridge.call("exchange", email, oauthToken, prefs.androidId).getString("master_token")
+        bridge.call("exchange", email, oauthToken, androidId()).getString("master_token")
 
     suspend fun masterLogin(email: String, password: String): String =
-        bridge.call("master_login", email, password, prefs.androidId).getString("master_token")
+        bridge.call("master_login", email, password, androidId()).getString("master_token")
 
     override suspend fun resume(): Boolean {
         val email = prefs.keepEmail ?: throw BackendException(ErrorCode.AUTH, "Not signed in")
         val token = prefs.keepToken ?: throw BackendException(ErrorCode.AUTH, "Not signed in")
-        return bridge.call("login", email, token, prefs.androidId, statePath).optBoolean("offline")
+        return bridge.call("login", email, token, androidId(), statePath()).optBoolean("offline")
     }
 
     override suspend fun sync(activeListId: String?) {

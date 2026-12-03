@@ -49,9 +49,9 @@ class Prefs(context: Context) {
         get() = sp.getString("todoist_token", null)
         set(v) = sp.edit().putString("todoist_token", v).apply()
 
-    /** Random 16-hex-digit device id for Google auth, generated once. */
+    /** Random 16-hex-digit device id for Google auth, generated once. Call off the main thread. */
     val androidId: String
-        get() {
+        @Synchronized get() {
             sp.getString("android_id", null)?.let { return it }
             val bytes = ByteArray(8).also { SecureRandom().nextBytes(it) }
             val id = bytes.joinToString("") { "%02x".format(it) }

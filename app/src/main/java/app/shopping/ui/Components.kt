@@ -115,8 +115,7 @@ fun TextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier)
         modifier
             .sizeIn(minHeight = 48.dp, minWidth = 48.dp)
             .pressScale(source)
-            .clickable(source, indication = null, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp),
+            .clickable(source, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge, color = c.text)

@@ -20,7 +20,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shopping.BuildConfig
 import app.shopping.MainViewModel
@@ -35,6 +38,7 @@ import app.shopping.ui.theme.ms
 
 private enum class Dest(val order: Int) { LOADING(0), SETUP(1), LOGIN(2), PICKER(3), MAIN(4), COMPLETED(5) }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ShoppingApp(vm: MainViewModel) {
     val s by vm.state.collectAsStateWithLifecycle()
@@ -61,7 +65,7 @@ fun ShoppingApp(vm: MainViewModel) {
         }
         val providerLabel = s.provider?.label.orEmpty()
 
-        Box(Modifier.fillMaxSize().background(c.background)) {
+        Box(Modifier.fillMaxSize().background(c.background).semantics { testTagsAsResourceId = true }) {
             AnimatedContent(
                 targetState = dest,
                 transitionSpec = {

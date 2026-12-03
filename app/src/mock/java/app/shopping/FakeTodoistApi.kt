@@ -29,10 +29,10 @@ object FakeTodoistApi : TodoistApi {
         projects.clear(); tasks.clear()
         val now = System.currentTimeMillis()
         fun p(name: String, shared: Boolean, items: List<Pair<String, Boolean>>) {
-            val pid = "tp-" + UUID.randomUUID().toString().take(8)
+            val pid = "tp-" + name.lowercase().filter { it.isLetterOrDigit() }
             projects += P(pid, name, shared)
             items.forEachIndexed { i, (c, done) ->
-                tasks += T("tt-" + UUID.randomUUID().toString().take(10), pid, c, done, i.toLong() + 1, now - (i + 1) * 90_000L)
+                tasks += T("tt-$pid-$i", pid, c, done, i.toLong() + 1, now - (i + 1) * 90_000L)
             }
         }
         p("Inbox", false, listOf("Call the plumber" to false))

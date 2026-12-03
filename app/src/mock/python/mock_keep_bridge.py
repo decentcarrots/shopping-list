@@ -30,12 +30,13 @@ def _seed():
     t = _now_ms()
 
     def mk(title, shared, entries):
-        lid = "mock-" + uuid.uuid4().hex[:8]
+        slug = "".join(ch for ch in title.lower() if ch.isalnum())
+        lid = "mock-" + slug
         items = []
         sort = 1_000_000
         for i, (text, checked) in enumerate(entries):
             items.append({
-                "id": "mi-" + uuid.uuid4().hex[:10],
+                "id": "mi-%s-%d" % (slug, i),
                 "text": text,
                 "checked": checked,
                 "sort": sort,

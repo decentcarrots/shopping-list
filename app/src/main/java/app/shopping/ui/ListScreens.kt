@@ -58,12 +58,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.shopping.data.Item
 import app.shopping.data.ShopList
 import app.shopping.ui.theme.LocalAppColors
@@ -121,7 +124,7 @@ fun PickerScreen(
             IconAction(Icons.Filled.Settings, "Settings", onSettings)
         }
         StatusLine(offline, message, onClearMessage)
-        Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(SideInsets)) {
+        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().windowInsetsPadding(SideInsets)) {
             when {
                 loading && lists.isEmpty() -> CircularProgressIndicator(
                     color = c.text, trackColor = c.divider, strokeWidth = 2.dp,
@@ -188,6 +191,7 @@ fun ShoppingScreen(
 ) {
     val c = LocalAppColors.current
     val haptics = rememberHaptics()
+    val compact = LocalConfiguration.current.screenHeightDp < 480
     var text by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -211,16 +215,27 @@ fun ShoppingScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                TextAction("‹ Lists", onLists, Modifier.padding(start = 0.dp).testTag("lists_action"))
-                Text(title, style = MaterialTheme.typography.headlineMedium, color = c.text, maxLines = 2,
-                    overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("list_title"))
+                val titleStyle = if (compact) MaterialTheme.typography.titleMedium.copy(fontSize = 22.sp, lineHeight = 28.sp)
+                else MaterialTheme.typography.headlineMedium
+                if (compact) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextAction("‹ Lists", onLists, Modifier.testTag("lists_action"))
+                        Spacer(Modifier.width(16.dp))
+                        Text(title, style = titleStyle, color = c.text, maxLines = 1,
+                            overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("list_title"))
+                    }
+                } else {
+                    TextAction("‹ Lists", onLists, Modifier.testTag("lists_action"))
+                    Text(title, style = titleStyle, color = c.text, maxLines = 2,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("list_title"))
+                }
             }
             IconAction(Icons.Filled.Check, "Completed items", onCompleted, Modifier.testTag("open_completed"))
             IconAction(Icons.Filled.Settings, "Settings", onSettings, Modifier.testTag("open_settings"))
         }
         StatusLine(offline, message, onClearMessage)
 
-        Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(SideInsets)) {
+        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().windowInsetsPadding(SideInsets)) {
             if (loaded && items.isEmpty()) {
                 Text("Nothing to buy. Add an item below.", style = MaterialTheme.typography.bodyLarge, color = c.secondary,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp).testTag("empty"))
@@ -287,7 +302,7 @@ fun CompletedScreen(items: List<Item>, onBack: () -> Unit, onUntick: (Item) -> U
             Spacer(Modifier.width(4.dp))
             Text("Completed", style = MaterialTheme.typography.headlineMedium, color = c.text)
         }
-        Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(SideInsets)) {
+        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().windowInsetsPadding(SideInsets)) {
             if (items.isEmpty()) {
                 Text("Nothing ticked off yet.", style = MaterialTheme.typography.bodyLarge, color = c.secondary,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp).testTag("completed_empty"))
